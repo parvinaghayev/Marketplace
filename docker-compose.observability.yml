@@ -1,0 +1,39 @@
+version: "3.8"
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: [ "5672:5672", "15672:15672" ]
+
+  tempo:
+    image: grafana/tempo:2.6.0
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+    ports: [ "4317:4317", "4318:4318", "3200:3200" ]  # OTLP gRPC/http + Tempo query
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports: [ "9090:9090" ]
+
+  loki:
+    image: grafana/loki:3.1.1
+    command: -config.file=/etc/loki/local-config.yaml
+    ports: [ "3100:3100" ]
+
+  promtail:
+    image: grafana/promtail:3.1.1
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./promtail.yml:/etc/promtail/config.yml
+      - /var/log:/var/log
+    depends_on: [ loki ]
+    ports: [ "9080:9080" ]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports: [ "3000:3000" ]
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on: [ tempo, prometheus, loki ]

@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: "orders"
+    static_configs:
+      - targets: ["host.docker.internal:9464"]   # Orders /metrics
+  - job_name: "payments"
+    static_configs:
+      - targets: ["host.docker.internal:9465"]   # Payments /metrics
+
+  - job_name: "rabbitmq"
+    static_configs:
+      - targets: ["rabbitmq-exporter:9419"]
+
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
